@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HS Studios // Minimalistische Klok & Status-Wall</title>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body {
+    width:100vw; height:100vh;
+    background:#000000;
+    color:#ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Helvetica Neue", sans-serif;
+    overflow:hidden;
+    padding: 5.5vh 6vw;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+  }
+  .top-bar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .brand-mark {
+    display:flex;
+    align-items:center;
+    gap: 18px;
+  }
+  .brand-name {
+    font-size: clamp(14px, 1.35vw, 22px);
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.88);
+  }
+  .live-pill {
+    display:inline-flex;
+    align-items:center;
+    gap: 10px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.03);
+    font-size: clamp(12px, 1.05vw, 17px);
+    letter-spacing: 0.08em;
+    color: rgba(255,255,255,0.72);
+  }
+  .live-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 12px #10b981;
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.8); }
+  }
+  .center-clock {
+    margin: auto 0;
+  }
+  .time-big {
+    font-size: clamp(78px, 15.5vw, 250px);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 0.94;
+    font-variant-numeric: tabular-nums;
+    color: #ffffff;
+  }
+  .time-sec {
+    font-size: 0.34em;
+    font-weight: 400;
+    color: #ffd400;
+    margin-left: 12px;
+    vertical-align: top;
+  }
+  .date-sub {
+    margin-top: 2.2vh;
+    font-size: clamp(18px, 2.1vw, 34px);
+    font-weight: 400;
+    color: rgba(255,255,255,0.58);
+    letter-spacing: 0.02em;
+    text-transform: capitalize;
+  }
+  .bottom-grid {
+    display:grid;
+    grid-template-columns: 1fr 1.35fr;
+    gap: 28px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    padding-top: 3.2vh;
+  }
+  .card {
+    display:flex;
+    flex-direction:column;
+    gap: 8px;
+  }
+  .card-label {
+    font-size: clamp(11px, 0.95vw, 15px);
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.42);
+  }
+  .card-main {
+    font-size: clamp(20px, 2.2vw, 36px);
+    font-weight: 600;
+    color: #f8fafc;
+    display:flex;
+    align-items:center;
+    gap: 14px;
+  }
+  .card-sub {
+    font-size: clamp(13px, 1.15vw, 19px);
+    color: rgba(255,255,255,0.55);
+  }
+  .accent-blue { color: #3b82f6; }
+  .accent-gold { color: #ffd400; }
+</style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="brand-mark">
+      <!-- HS Studios beeldmerk: gele slash + blauwe cirkel -->
+      <svg width="58" height="36" viewBox="0 0 140 85" fill="none">
+        <polygon points="36,8 56,8 26,77 6,77" fill="#ffd400"/>
+        <circle cx="96" cy="42.5" r="34" fill="#3b82f6"/>
+      </svg>
+      <span class="brand-name">HS Studios</span>
+    </div>
+    <div class="live-pill">
+      <span class="live-dot"></span>
+      <span>GRONINGEN &bull; STUDIO WALL</span>
+    </div>
+  </div>
+
+  <div class="center-clock">
+    <div class="time-big"><span id="hm">00:00</span><span class="time-sec" id="sec">00</span></div>
+    <div class="date-sub" id="dateStr">woensdag 2 december 2026</div>
+  </div>
+
+  <div class="bottom-grid">
+    <div class="card">
+      <div class="card-label">WEER IN GRONINGEN</div>
+      <div class="card-main"><span class="accent-blue" id="weatherTemp">--°C</span> <span id="weatherDesc">Laden...</span></div>
+      <div class="card-sub" id="weatherWind">Wind &amp; gevoelstemperatuur</div>
+    </div>
+    <div class="card">
+      <div class="card-label">EERSTVOLGENDE AGENDA-AFSPRAAK</div>
+      <div class="card-main"><span class="accent-gold" id="evTime">--:--</span> <span id="evTitle">Geen aankomende afspraken</span></div>
+      <div class="card-sub" id="evLoc">Agenda gesynchroniseerd</div>
+    </div>
+  </div>
+
+<script>
+function updateClock() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, "0");
+  const mm = String(now.getMinutes()).padStart(2, "0");
+  const ss = String(now.getSeconds()).padStart(2, "0");
+  document.getElementById("hm").textContent = `${hh}:${mm}`;
+  document.getElementById("sec").textContent = ss;
+  document.getElementById("dateStr").textContent = now.toLocaleDateString("nl-NL", {
+    weekday: "long", day: "numeric", month: "long", year: "numeric"
+  });
+}
+setInterval(updateClock, 250);
+updateClock();
+
+// Actueel weer Groningen (Open-Meteo, zonder API-sleutel)
+const WMO_NL = {
+  0: "Heldere hemel", 1: "Overwegend helder", 2: "Halfbewolkt", 3: "Bewolkt",
+  45: "Mistig", 48: "Rijpmist", 51: "Lichte motregen", 53: "Motregen",
+  61: "Lichte regen", 63: "Regen", 65: "Zware regen", 71: "Lichte sneeuw",
+  80: "Regenbuien", 95: "Onweer"
+};
+async function fetchWeather() {
+  try {
+    const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=53.2194&longitude=6.5665&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=Europe%2FAmsterdam");
+    const d = await r.json();
+    if (d && d.current) {
+      const temp = Math.round(d.current.temperature_2m);
+      const feel = Math.round(d.current.apparent_temperature);
+      const wind = Math.round(d.current.wind_speed_10m);
+      const desc = WMO_NL[d.current.weather_code] || "Rustig weer";
+      document.getElementById("weatherTemp").textContent = `${temp}°C`;
+      document.getElementById("weatherDesc").textContent = desc;
+      document.getElementById("weatherWind").textContent = `Gevoelstemperatuur ${feel}°C · Wind ${wind} km/u`;
+    }
+  } catch (e) {}
+}
+fetchWeather();
+setInterval(fetchWeather, 600000);
+
+// Eerstvolgende agenda-afspraak uit hs-wall (/api/clock/state of /state)
+async function fetchAgenda() {
+  try {
+    const r = await fetch("/api/clock/state");
+    const st = await r.json();
+    if (st && (st.next_event || st.event_title || st.agenda)) {
+      const ev = st.next_event || st;
+      if (ev.time || ev.start) document.getElementById("evTime").textContent = ev.time || ev.start;
+      if (ev.title || ev.event_title || ev.summary) document.getElementById("evTitle").textContent = ev.title || ev.event_title || ev.summary;
+      if (ev.location || ev.room) document.getElementById("evLoc").textContent = ev.location || ev.room;
+    }
+  } catch (e) {}
+}
+fetchAgenda();
+setInterval(fetchAgenda, 30000);
+</script>
+</body>
+</html>
